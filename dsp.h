@@ -59,6 +59,8 @@ struct voice_state
 struct src_dir {unsigned short vptr,lptr;};
 
 /**** Global Variables :P ****/
+extern int DSP_SeparateEchoBuffer;
+extern unsigned char DSP_EchoRAM[65536];
 extern int keyed_on,keys;	/* 8-bits for 8 voices */
 extern struct voice_state voice_state[8];
 extern const int TS_CYC;

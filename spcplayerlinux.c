@@ -109,7 +109,7 @@ int main(int argc, char *argv[])
 	struct spc700_task_args task_args;
 	int optionoffset=0,audio_fd,channels=2,rformat,rchannels,format=AFMT_S16_LE,speed=32000,fd;
 	int volume = 100;
-	char audio_device[]="/dev/dsp";
+	const char *audio_device="/dev/dsp";
 	char ver[]="0.2";
 	char c;
 	void *ptr,*buf;
@@ -124,11 +124,18 @@ int main(int argc, char *argv[])
 	struct dirent *dirent = NULL;
 	int walk_dir = 0;
 
-	if((argc<2))
+	if(argc>1 && !strcmp(argv[1],"--separate-echo-buffer"))
 	{
-		printf("\n[?] Usage: soap [sound device] SPC_FILE_NAME"
+		OSPC_SetSeparateEchoBuffer(1);
+		optionoffset++;
+	}
+
+	if(argc-optionoffset<2 || argc-optionoffset>3)
+	{
+		printf("\n[?] Usage: spcplayer [--separate-echo-buffer] [sound device] SPC_FILE_NAME"
 	 "\n[?] Optional parameters are in brackets."
 	 "\n[?] SOAP Version %s (2003) Steve B Melvin Jr\n\n",ver);
+		printf("[?] --separate-echo-buffer: keep echo outside SPC RAM for legacy music.\n");
 		exit(1);
 	}
 
@@ -145,9 +152,9 @@ int main(int argc, char *argv[])
 		goto err_exit_cleanup;
 	}
 
-	if((argc>2))
+	if(argc-optionoffset==3)
 	{
-		strcpy(audio_device,argv[1]);
+		audio_device=argv[1+optionoffset];
 		optionoffset++;
 	}
 
@@ -189,7 +196,7 @@ int main(int argc, char *argv[])
 	buf=malloc(BUF_SIZE);
 
 	if (lstat(argv[1+optionoffset], &stat)) {
-		printf("[-] Could not open \'%s\'\n.", argv[1]);
+		printf("[-] Could not open \'%s\'\n.", argv[1+optionoffset]);
 		goto err_exit_cleanup;
 	}
 	if (S_ISREG(stat.st_mode)) {
@@ -198,14 +205,14 @@ int main(int argc, char *argv[])
 	} else if (S_ISDIR(stat.st_mode)) {
 		dp = opendir(argv[1+optionoffset]);
 		if (!dp) {
-			printf("[-] Could not open \'%s\'\n.", argv[1]);
+			printf("[-] Could not open \'%s\'\n.", argv[1+optionoffset]);
 			goto err_exit_cleanup;
 		}
-		printf("[i] \'%s\' is a directory. Play all spc files in it...\n", argv[1]);
+		printf("[i] \'%s\' is a directory. Play all spc files in it...\n", argv[1+optionoffset]);
 		walk_dir = 1;
 		goto get_dirent;
 	} else {
-		printf("[-] Invalid file \'%s\'\n.", argv[1]);
+		printf("[-] Invalid file \'%s\'\n.", argv[1+optionoffset]);
 		goto err_exit_cleanup;
 	}
 

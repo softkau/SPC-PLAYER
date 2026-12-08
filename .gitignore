@@ -1,2 +1,7 @@
 SMAS
 smas.rar
+playlist
+tests
+*.o
+*.a
+spcplayer

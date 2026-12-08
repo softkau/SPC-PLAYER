@@ -288,6 +288,11 @@ static int Load_S9X(void *buf,size_t size)
 
 /**** Exported library interfaces ****/
 
+void OSPC_SetSeparateEchoBuffer(int enabled)
+{
+	DSP_SeparateEchoBuffer=enabled!=0;
+}
+
 int OSPC_Init(void *buf, size_t size)
 {
 	int ret;
@@ -295,6 +300,8 @@ int OSPC_Init(void *buf, size_t size)
 	int start,len;
 #endif
 	mix_left=0;
+	if(DSP_SeparateEchoBuffer)
+		memset(DSP_EchoRAM,0,sizeof(DSP_EchoRAM));
 	SPC_Reset();
 	DSP_Reset();
 	ret=Load_SPC(buf,size);
@@ -313,7 +320,7 @@ int OSPC_Init(void *buf, size_t size)
 	   not correctly support echo, it is probably necessary to zero out
 	   the echo region of memory to prevent pops and clicks as playback
 	   begins. */
-	if(!(DSPregs[0x6C]&0x20))
+	if(!DSP_SeparateEchoBuffer && !(DSPregs[0x6C]&0x20))
 	{
 		start=(unsigned char)DSPregs[0x6D]<<8;
 		len=(unsigned char)DSPregs[0x7D]<<11;

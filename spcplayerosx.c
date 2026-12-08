@@ -37,8 +37,13 @@ OSStatus MyRenderer(void *inRefCon, AudioUnitRenderActionFlags 	*ioActionFlags, 
 void *buf;
 int main(int argc, char *argv[]){
 	
-	if(argc!=2){
-		printf("Usage: ./spcplayer filename.spc\n");
+	int file_arg=1;
+	if(argc>1 && !strcmp(argv[1],"--separate-echo-buffer")){
+		OSPC_SetSeparateEchoBuffer(1);
+		file_arg++;
+	}
+	if(argc!=file_arg+1){
+		printf("Usage: ./spcplayer [--separate-echo-buffer] filename.spc\n");
 		return 1;
 	}
 	
@@ -49,10 +54,10 @@ int main(int argc, char *argv[]){
 	
 	buf=malloc(32000);
 	
-	fd=open(argv[1],O_RDONLY);
+	fd=open(argv[file_arg],O_RDONLY);
 	
 	if(fd==-1){
-		perror(argv[1]);	
+		perror(argv[file_arg]);
 		return 1;
 	}
 	

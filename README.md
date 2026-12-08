@@ -18,3 +18,10 @@ Make sure you have zlib devel installed before attempting to build.
     
     ./spcplayer filename.spc
 
+
+
+For SPC files that were captured on older/legacy emulator, (i.e. ZSNES) enable `--separate-echo-buffer` option:
+```sh
+./spcplayer --separate-echo-buffer 'filename.spc'
+```
+Due to inaccurate emulation, memory addresses for echo buffers were overlapped with sequence data, corrupting the memory space on accurate emulation, where echo buffer and sequence data share same address space.

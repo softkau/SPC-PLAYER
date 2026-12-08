@@ -29,6 +29,11 @@ This file contains the exported interface for libospcemu.
 
 #define OPENSPC_VERSION "snap-20030109"
 
+void OSPC_SetSeparateEchoBuffer(int enabled);
+/* Optional compatibility for older emulator music: keep echo in private RAM.
+   Disabled by default. Call before OSPC_Init, never during playback. The
+   setting persists across loads; private echo memory is cleared on each load. */
+
 int OSPC_Init(void *buf, size_t size);
 /* This method is used to load a new state into the emulator.  buf points to
    the memory region containing the image to be loaded.  Can be an SPC file,

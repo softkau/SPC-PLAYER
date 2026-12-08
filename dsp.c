@@ -47,6 +47,9 @@ specific implementations and prototypes are subject to change.
 #include "gauss.h"
 
 /**** Global Variables :P ****/
+/* Optional legacy compatibility memory; never visible to the SPC CPU. */
+int DSP_SeparateEchoBuffer;
+unsigned char DSP_EchoRAM[65536];
 int keyed_on,keys;	/* 8-bits for 8 voices */
 struct voice_state voice_state[8];
 
@@ -293,6 +296,7 @@ void DSP_Update(short *sound_ptr)
 	int v,V,m,envx,outl,outr,echol,echor,vl,vr;
 #ifndef NO_ECHO
 	int echo_base;
+	unsigned char *echo_ram=DSP_SeparateEchoBuffer?DSP_EchoRAM:SPC_RAM;
 #endif
 	signed long outx;	/* explicit type because it matters */
 	struct voice_state *vp;
@@ -580,9 +584,9 @@ fprintf(stderr,"Echo delay=%dms, feedback=%d%%\n",DSPregs[0x7D]*16,((signed char
 #endif
 	echo_base=((DSPregs[0x6D]<<8)+echo_ptr)&0xFFFF;
 	FIRlbuf[FIRptr]=LEtoME16(
-	 *(signed short *)&SPC_RAM[echo_base]);
+	 *(signed short *)&echo_ram[echo_base]);
 	FIRrbuf[FIRptr]=LEtoME16(
-	 *(signed short *)&SPC_RAM[echo_base+sizeof(short)]);
+	 *(signed short *)&echo_ram[echo_base+sizeof(short)]);
 
 	/* Now, evaluate the FIR filter, and add the results
 	   into the final output. */
@@ -631,8 +635,8 @@ fprintf(stderr,"Echo delay=%dms, feedback=%d%%\n",DSPregs[0x7D]*16,((signed char
 #ifdef DBG_ECHO
 fprintf(stderr,"Echo: Writing %04X,%04X at location %04X\n",(unsigned short)echol,(unsigned short)echor,echo_base);
 #endif
-		*(signed short *)&SPC_RAM[echo_base]=MEtoLE16(echol);
-		*(signed short *)&SPC_RAM[echo_base+sizeof(short)]=
+		*(signed short *)&echo_ram[echo_base]=MEtoLE16(echol);
+		*(signed short *)&echo_ram[echo_base+sizeof(short)]=
 		  MEtoLE16(echor);
 	}
 	echo_ptr+=2*sizeof(short);
